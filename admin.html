@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PAUSE · Editor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3ef;color:#123b37;font:15px system-ui;display:grid;grid-template-columns:clamp(325px,32vw,475px) 1fr;height:100dvh}
+aside,main{display:flex;flex-direction:column;min-height:0}aside{background:white;border-right:1px solid #ddd}
+header,footer,nav{padding:18px 22px}header,nav{border-bottom:1px solid #dae4df}nav,header div,footer{display:flex;align-items:center;gap:10px;justify-content:space-between}
+strong{letter-spacing:3px}small,label{font-size:13px;font-weight:600}select,textarea,input,button{font:inherit;color:inherit;border-radius:9px;border:1px solid #cad7d0;background:white;padding:10px}
+select,textarea,input{width:100%;margin-top:7px}textarea{resize:vertical;line-height:1.4}
+button{cursor:pointer}button:hover{border-color:#00816c}button.primary{background:#08594c;color:white}button:disabled{opacity:.55}
+#fields{overflow:auto;flex:1;padding:20px}label{display:block;margin-bottom:18px;overflow-wrap:anywhere}
+footer{border-top:1px solid #dae4df}#status{padding:8px 20px;background:#dcf6ea;font-size:13px}
+iframe{border:0;width:100%;flex:1;background:white}dialog{max-width:min(440px,92vw);border:0;border-radius:16px;color:inherit;padding:26px}dialog::backdrop{background:#102d2999}a{color:inherit}#error{color:#99362e}
+@media(max-width:760px){body{grid-template-columns:1fr;grid-template-rows:60% 40%}header,footer,nav{padding:8px 14px}nav small{display:none}}
+</style>
+<aside><header><div><strong>PAUSE</strong> Editor de contenido</div>
+<select id="sections" aria-label="Sección"></select>
+<select id="lang" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option></select></header>
+<div id="fields"></div><div role="status" id="status">Cargando contenido…</div>
+<footer><button id="reset" disabled>Descartar borrador</button><button class="primary" id="publish" disabled>Publicar</button></footer></aside>
+<main><nav><b>Vista previa</b><small>Los cambios se guardan en este navegador</small><a href="./" target="_blank" rel="noopener">Ver sitio ↗</a></nav>
+<iframe title="Vista previa" id="preview"></iframe></main>
+<dialog id="modal"><h2>Publicar en PAUSE</h2>
+<p>Se actualizará el sitio público en ambos idiomas. GitHub Pages puede tardar unos minutos.</p>
+<p>Usa un <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">token de GitHub</a> limitado a OktopusXR/FLI-apps con permiso <b>Contents · Read and write</b>. Solo se usa para esta operación.</p>
+<label>Token<input type="password" autocomplete="off" id="token"></label>
+<p id="error" role="alert"></p><button id="cancel">Cancelar</button> <button class="primary" id="send">Confirmar publicación</button></dialog>
+<script src="editor.js"></script></html>
