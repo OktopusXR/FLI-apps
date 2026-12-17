@@ -4,6 +4,25 @@ const endpoint='https://api.github.com/repos/OktopusXR/FLI-apps/contents/conteni
 const storage='FLI-apps:draft:1';
 const names={header:'Menú',hero:'Portada',problema:'El desafío',solucion:'Solución',fascia:'FASCIA',ecosistema:'Ecosistema',dispositivos:'Dispositivos',station:'Station',inteligencia:'Inteligencia',roadmap:'Hoja de ruta',fundador:'Fundador',contacto:'Contacto',footer:'Pie de página'};
 const message=s=>$('status').textContent=s;
+const sessionKey='FLI-apps:github';
+const logout=document.createElement('button');
+logout.textContent='Olvidar token';
+document.querySelector('nav').prepend(logout);
+function sessionToken(){
+ try{return sessionStorage.getItem(sessionKey)||''}catch{return ''}
+}
+function syncSession(){
+ const active=!!sessionToken();
+ logout.hidden=$('active').hidden=!active;
+ $('credentials').hidden=active;
+}
+function forget(){
+ sessionStorage.removeItem(sessionKey);
+ $('remember').checked=false;
+ syncSession();
+}
+logout.onclick=forget;
+syncSession();
 window.initEditor=async(fields,render)=>{
  let sha,base,data,stale=false;
  try{
@@ -72,12 +91,13 @@ window.initEditor=async(fields,render)=>{
    stale=false;data=structuredClone(base);show();
   }
  };
- $('publish').onclick=()=>{$('error').textContent='';$('modal').showModal()};
+ $('publish').onclick=()=>{syncSession();$('error').textContent='';$('modal').showModal()};
  $('cancel').onclick=()=>$('modal').close();
  $('modal').onclose=()=>{$('token').value=''};
  $('modal').oncancel=e=>{if($('send').disabled)e.preventDefault()};
  $('send').onclick=async()=>{
-  const token=$('token').value.trim();
+  const saved=sessionToken();
+  const token=saved||$('token').value.trim();
   if(!token)return $('error').textContent='Ingresa el token.';
   $('token').value='';
   $('send').disabled=$('cancel').disabled=true;
@@ -88,12 +108,17 @@ window.initEditor=async(fields,render)=>{
    const result=await fetch(endpoint,{method:'PUT',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
     body:JSON.stringify({branch:'main',sha,content,message:'Actualizar contenido de PAUSE'})});
    if(!result.ok){
+    if(saved&&[401,403,404].includes(result.status))forget();
     $('error').textContent=result.status===409?'Hay una versión más reciente. Recarga para revisarla.':'GitHub rechazó la publicación ('+result.status+'). Revisa el token y sus permisos.';
     return;
    }
    sha=(await result.json()).content.sha;
+   let failed=false;
+   if(!saved&&$('remember').checked){
+    try{sessionStorage.setItem(sessionKey,token);syncSession()}catch{failed=true}
+   }
    base=structuredClone(data);refresh();$('modal').close();
-   message('Guardado en GitHub. El sitio se actualizará en unos minutos.');
+   message(failed?'Publicado. El navegador bloqueó el guardado del token.':'Guardado en GitHub. El sitio se actualizará en unos minutos.');
   }catch{$('error').textContent='No se pudo confirmar la publicación. Revisa GitHub antes de reintentar.'}
   finally{$('send').disabled=$('cancel').disabled=false}
  };

@@ -22,7 +22,11 @@ iframe{border:0;width:100%;flex:1;background:white}dialog{max-width:min(440px,92
 <iframe title="Vista previa" id="preview"></iframe></main>
 <dialog id="modal"><h2>Publicar en PAUSE</h2>
 <p>Se actualizará el sitio público en ambos idiomas. GitHub Pages puede tardar unos minutos.</p>
-<p>Usa un <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">token de GitHub</a> limitado a OktopusXR/FLI-apps con permiso <b>Contents · Read and write</b>. Solo se usa para esta operación.</p>
+<div id="credentials">
+<p>Usa un <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">token de GitHub</a> limitado a OktopusXR/FLI-apps con permiso <b>Contents · Read and write</b>.</p>
 <label>Token<input type="password" autocomplete="off" id="token"></label>
+<label><input type="checkbox" style="width:auto" id="remember"> Recordar el token en esta pestaña al recargar</label>
+<p><small>Úsalo solo en un equipo de confianza. Las páginas de oktopusxr.github.io abiertas en esta pestaña pueden acceder al token guardado.</small></p></div>
+<p hidden id="active">Se usará el token guardado en esta pestaña.</p>
 <p id="error" role="alert"></p><button id="cancel">Cancelar</button> <button class="primary" id="send">Confirmar publicación</button></dialog>
-<script src="editor.js"></script></html>
+<script src="editor.js?v=2"></script></html>
